@@ -269,6 +269,20 @@ router.post(
       return res.status(404).json({ error: 'Patient not found' });
     }
 
+    const completedAppointment = await prisma.appointment.findFirst({
+  where: {
+    patientId: patient.id,
+    doctorId: req.user!.userId,
+    status: 'COMPLETED'
+  }
+});
+
+if (!completedAppointment) {
+  return res.status(403).json({
+    error: 'You can only create medical records for patients with completed appointments'
+  });
+}
+
     const record = await prisma.medicalRecord.create({
       data: {
         ...parsed.data,
