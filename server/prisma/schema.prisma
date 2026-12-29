@@ -1,0 +1,80 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id                   String           @id @default(cuid())
+  name                 String
+  email                String           @unique
+  passwordHash         String
+  role                 Role
+  specialization       String?
+  createdAt            DateTime         @default(now())
+  patientAppointments  Appointment[]    @relation("PatientAppointments")
+  doctorAppointments   Appointment[]    @relation("DoctorAppointments")
+  records              MedicalRecord[]  @relation("PatientRecords")
+  authoredRecords      MedicalRecord[]  @relation("DoctorRecords")
+  refreshTokens RefreshToken[]
+}
+
+model Appointment {
+  id          String            @id @default(cuid())
+  patientId   String
+  doctorId    String
+  scheduledAt DateTime
+  reason      String
+  status      AppointmentStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+
+  patient User @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Cascade)
+  doctor  User @relation("DoctorAppointments", fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, scheduledAt])
+  @@index([doctorId, scheduledAt])
+}
+
+model MedicalRecord {
+  id           String   @id @default(cuid())
+  patientId    String
+  doctorId     String
+  diagnosis    String
+  prescription String?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  patient User @relation("PatientRecords", fields: [patientId], references: [id], onDelete: Cascade)
+  doctor  User @relation("DoctorRecords", fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

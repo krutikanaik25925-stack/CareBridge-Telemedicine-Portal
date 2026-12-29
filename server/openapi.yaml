@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: CareBridge Telemedicine Portal API
+  version: 1.0.0
+  description: Academic demonstration API. Do not use for real patient data.
+servers:
+  - url: http://localhost:5000/api
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: API is healthy }
+  /auth/register:
+    post:
+      summary: Register patient or doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, role]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                role: { type: string, enum: [PATIENT, DOCTOR] }
+                specialization: { type: string }
+      responses:
+        '201': { description: Account created and JWT returned }
+        '400': { description: Invalid input }
+        '409': { description: Email already exists }
+  /auth/login:
+    post:
+      summary: Login
+      responses:
+        '200': { description: JWT and user profile returned }
+        '401': { description: Invalid credentials }
+  /doctors:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List doctors
+      responses:
+        '200': { description: Doctor directory }
+  /appointments:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List appointments for current user
+      responses:
+        '200': { description: Appointment list }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Book an appointment (patient only)
+      responses:
+        '201': { description: Appointment created }
+  /appointments/{id}/status:
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Update appointment status (doctor only)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Status updated }
+  /records:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List medical records visible to current user
+      responses:
+        '200': { description: Medical records }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create medical record (doctor only)
+      responses:
+        '201': { description: Record created }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
