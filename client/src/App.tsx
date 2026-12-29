@@ -146,8 +146,65 @@ async function book(e:React.FormEvent){e.preventDefault();try{await api.post('/a
  {notice&&<div className="toast success"><CheckCircle2 size={18}/>{notice}</div>}{error&&<div className="toast failure"><AlertCircle size={18}/>{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
  </div>
 }
-function AppointmentTable({rows,role,onStatus,onVideo}:{rows:Appointment[];role:string;onStatus:(id:string,s:string)=>void;onVideo:()=>void}){if(!rows.length)return <Empty icon={<CalendarDays/>} title="No appointments yet" text="Appointments you book or receive will appear here."/>;return <div className="table-wrap"><table><thead><tr><th>{role==='PATIENT'?'DOCTOR':'PATIENT'}</th><th>DATE & TIME</th><th>REASON</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>{rows.map(a=><tr key={a.id}><td><div className="person-cell"><div className="mini-avatar">{(role==='PATIENT'?a.doctor.name:a.patient.name).slice(0,1)}</div><div><b>{role==='PATIENT'?a.doctor.name:a.patient.name}</b><small>{role==='PATIENT'?(a.doctor.specialization||'Doctor'):'Patient'}</small></div></div></td><td>{new Date(a.scheduledAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td><td className="reason">{a.reason}</td><td><span className={`status ${a.status.toLowerCase()}`}>{a.status}</span></td><td>{role==='DOCTOR'&&a.status==='PENDING'?<div className="action-group"><button className="tiny-action" onClick={()=>onStatus(a.id,'CONFIRMED')}>Confirm</button><button className="tiny-action danger" onClick={()=>onStatus(a.id,'CANCELLED')}>Decline</button></div>:a.status==='CONFIRMED'?<button className="video-link" onClick={onVideo}><Video size={14}/> Join</button>:<span className="muted">—</span>}</td></tr>)}</tbody></table></div>}
-function RecordList({records,role}:{records:RecordItem[];role:string}){if(!records.length)return <Empty icon={<ClipboardList/>} title="No medical records" text="Medical records will appear here when they are added to your account."/>;return <div className="record-list">{records.map(r=><div className="record-item" key={r.id}><div className="record-symbol"><ClipboardList/></div><div className="record-main"><div className="record-title"><b>{r.diagnosis}</b><span>{new Date(r.createdAt).toLocaleDateString()}</span></div><p>{role==='PATIENT'?`Recorded by ${r.doctor.name}`:`Patient: ${r.patient.name}`}</p>{r.prescription&&<div className="prescription"><b>Prescription:</b> {r.prescription}</div>}{r.notes&&<div className="record-notes">{r.notes}</div>}</div></div>)}</div>}
+function AppointmentTable({rows,role,onStatus,onVideo}:{rows:Appointment[];role:string;onStatus:(id:string,s:string)=>void;onVideo:()=>void}){
+  if(!rows.length)return <Empty icon={<CalendarDays/>} title="No appointments yet" text="Appointments you book or receive will appear here."/>;
+  return <div className="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{role==='PATIENT'?'DOCTOR':'PATIENT'}</th>
+          <th>DATE & TIME</th>
+          <th>REASON</th>
+          <th>STATUS</th>
+          <th>ACTION</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(a=><tr key={a.id}>
+          <td>
+            <div className="person-cell">
+              <div className="mini-avatar">{(role==='PATIENT'?a.doctor.name:a.patient.name).slice(0,1)}</div>
+              <div>
+                <b>{role==='PATIENT'?a.doctor.name:a.patient.name}</b>
+                <small>{role==='PATIENT'?(a.doctor.specialization||'Doctor'):'Patient'}</small>
+              </div>
+            </div>
+          </td>
+          <td>{new Date(a.scheduledAt).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</td>
+          <td className="reason">{a.reason}</td>
+          <td><span className={`status ${a.status.toLowerCase()}`}>{a.status}</span></td>
+          <td>
+            {role==='DOCTOR' ? (
+              a.status==='PENDING' ? (
+                <div className="action-group">
+                  <button className="tiny-action" onClick={()=>onStatus(a.id,'CONFIRMED')}>Confirm</button>
+                  <button className="tiny-action danger" onClick={()=>onStatus(a.id,'CANCELLED')}>Decline</button>
+                </div>
+              ) : a.status==='CONFIRMED' ? (
+                <div className="action-group">
+                  <button className="video-link" onClick={onVideo}>
+                    <Video size={14}/> Join
+                  </button>
+                  <button className="tiny-action" onClick={()=>onStatus(a.id,'COMPLETED')}>
+                    Complete
+                  </button>
+                </div>
+              ) : (
+                <span className="muted">—</span>
+              )
+            ) : a.status==='CONFIRMED' ? (
+              <button className="video-link" onClick={onVideo}>
+                <Video size={14}/> Join
+              </button>
+            ) : (
+              <span className="muted">—</span>
+            )}
+          </td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>;
+}function RecordList({records,role}:{records:RecordItem[];role:string}){if(!records.length)return <Empty icon={<ClipboardList/>} title="No medical records" text="Medical records will appear here when they are added to your account."/>;return <div className="record-list">{records.map(r=><div className="record-item" key={r.id}><div className="record-symbol"><ClipboardList/></div><div className="record-main"><div className="record-title"><b>{r.diagnosis}</b><span>{new Date(r.createdAt).toLocaleDateString()}</span></div><p>{role==='PATIENT'?`Recorded by ${r.doctor.name}`:`Patient: ${r.patient.name}`}</p>{r.prescription&&<div className="prescription"><b>Prescription:</b> {r.prescription}</div>}{r.notes&&<div className="record-notes">{r.notes}</div>}</div></div>)}</div>}
 function Empty({icon,title,text}:{icon:React.ReactNode;title:string;text:string}){return <div className="empty-state"><div>{icon}</div><b>{title}</b><p>{text}</p></div>}
 function Modal({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><div className="modal"><div className="modal-head"><h3>{title}</h3><button className="icon-button" onClick={close}><X/></button></div>{children}</div></div>}
 function VideoModal({close}:{close:()=>void}){const local=useRef<HTMLVideoElement>(null);const remote=useRef<HTMLVideoElement>(null);const pc=useRef<RTCPeerConnection|null>(null);const socket=useRef<Socket|null>(null);const [state,setState]=useState('Connect with another participant using the same room name.');const [room,setRoom]=useState('carebridge-demo');const [joined,setJoined]=useState(false);
