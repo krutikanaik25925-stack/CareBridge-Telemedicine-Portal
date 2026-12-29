@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { io, Socket } from 'socket.io-client';
-import { Activity, CalendarDays, ClipboardList, Clock3, HeartPulse, LogOut, Menu, MessageCircle, Plus, ShieldCheck, Stethoscope, UserRound, Users, Video, X, CheckCircle2, AlertCircle, LayoutDashboard } from 'lucide-react';
-
+import { Activity, CalendarDays, ClipboardList, Clock3, HeartPulse, LogOut, Menu, Plus, ShieldCheck, Video, X, CheckCircle2, AlertCircle, LayoutDashboard } from 'lucide-react';
 const API='http://localhost:5000/api';
 type User={id:string;name:string;email:string;role:'PATIENT'|'DOCTOR';specialization?:string};
 type Appointment={id:string;scheduledAt:string;reason:string;status:string;patient:{id:string;name:string};doctor:{id:string;name:string;specialization?:string}};

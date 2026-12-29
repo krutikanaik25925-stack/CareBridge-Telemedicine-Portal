@@ -4,9 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
-import { PrismaClient, Role } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import swaggerUi from 'swagger-ui-express';
@@ -23,7 +21,16 @@ export const io = new Server(httpServer, { cors: { origin: clientUrl, methods: [
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: clientUrl }));
 app.use(express.json({ limit: '1mb' }));
-app.use(morgan('dev'));
+app.use(morgan((tokens, req, res) => {
+  return JSON.stringify({
+    timestamp: new Date().toISOString(),
+    method: tokens.method(req, res),
+    url: tokens.url(req, res),
+    status: Number(tokens.status(req, res)),
+    responseTimeMs: Number(tokens['response-time'](req, res)),
+    contentLength: tokens.res(req, res, 'content-length')
+  });
+}));
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 250, standardHeaders: true, legacyHeaders: false }));
 app.get('/api/health', (_req,res) => res.json({ status:'ok', service:'telemedicine-api' }));
 const openapi = {

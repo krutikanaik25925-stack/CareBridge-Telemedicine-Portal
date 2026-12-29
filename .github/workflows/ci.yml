@@ -36,8 +36,14 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
+      - name: Install root dependencies
+        run: npm install
+
+      - name: Install server and client dependencies
         run: npm run install:all
+
+      - name: Run ESLint
+        run: npm run lint
 
       - name: Generate Prisma Client
         run: npm run db:generate
